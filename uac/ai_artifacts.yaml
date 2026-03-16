@@ -1,0 +1,504 @@
+# UAC (Universal Artifact Collector) Profile for AI Forensicator
+#
+# Collects macOS AI tool artifacts for offline forensic analysis with AIFT.
+#
+# Usage:
+#   ./uac -p ai_artifacts.yaml -o /path/to/output
+#
+# After collection, parse with AIFT:
+#   python3 main.py collect --target-home /path/to/output/Users/<username>
+#
+# File collector preserves original filesystem paths under the output directory.
+# SQLite WAL/SHM files are included so databases remain readable offline.
+
+version: 2
+description: "AI Forensicator - macOS AI Tool Artifacts"
+
+artifacts:
+
+  # ===================================================================
+  # Core AI Tools
+  # ===================================================================
+
+  - description: "Claude Code CLI (~/.claude/) - history, sessions, settings, plans"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/.claude
+    name_pattern: ["*.jsonl", "*.json", "*.md", "*.txt"]
+    exclude_name_pattern: ["*.pyc"]
+    max_depth: 5
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  - description: "Claude Desktop (Application Support/Claude/) - config, LevelDB, SQLite"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/Library/Application Support/Claude
+    name_pattern:
+      - "*.json"
+      - "*.log"
+      - "*.ldb"
+      - "*.db"
+      - "*.db-wal"
+      - "*.db-shm"
+      - "Preferences"
+      - "Conversions"
+    exclude_name_pattern: ["*.crx", "*.pak", "*.dat", "*.wasm"]
+    max_depth: 5
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  - description: "ChatGPT macOS app (group.com.openai.chat/) - encrypted conversations, plists"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/Library/Group Containers/group.com.openai.chat
+    name_pattern: ["*.data", "*.plist", "*.json", "*.db", "*.db-wal", "*.db-shm"]
+    exclude_name_pattern: []
+    max_depth: 5
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  - description: "OpenAI Atlas (com.openai.atlas/) - desktop app data"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/Library/Application Support/com.openai.atlas
+    name_pattern: ["*.json", "*.plist", "*.db", "*.db-wal", "*.db-shm", "*.data"]
+    exclude_name_pattern: []
+    max_depth: 5
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  - description: "Cursor IDE (Application Support/Cursor/) - state.vscdb, config"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/Library/Application Support/Cursor/User/globalStorage
+    name_pattern: ["state.vscdb", "state.vscdb-wal", "state.vscdb-shm", "*.json"]
+    exclude_name_pattern: []
+    max_depth: 3
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  - description: "OpenAI Codex CLI (~/.codex/) - config, history"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/.codex
+    name_pattern: ["*.json", "*.jsonl", "*.yaml", "*.yml", "*.txt"]
+    exclude_name_pattern: []
+    max_depth: 3
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  - description: "Cagent (~/.cagent/) - sessions, config"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/.cagent
+    name_pattern: ["*.json", "*.jsonl", "*.yaml", "*.yml", "*.txt", "*.md"]
+    exclude_name_pattern: []
+    max_depth: 3
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  # ===================================================================
+  # Browsers - AI-related history and session data
+  # ===================================================================
+
+  - description: "Google Chrome - History SQLite DB"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/Library/Application Support/Google/Chrome
+    name_pattern: ["History", "History-journal", "History-wal", "History-shm"]
+    exclude_name_pattern: []
+    max_depth: 3
+    max_file_size: 104857600
+    output_directory: ai_artifacts
+
+  - description: "Safari - History SQLite DB"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/Library/Safari
+    name_pattern: ["History.db", "History.db-wal", "History.db-shm"]
+    exclude_name_pattern: []
+    max_depth: 1
+    max_file_size: 104857600
+    output_directory: ai_artifacts
+
+  - description: "Arc Browser - History SQLite DB"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/Library/Application Support/Arc
+    name_pattern: ["History", "History-journal", "History-wal", "History-shm", "StorableSidebar.json"]
+    exclude_name_pattern: []
+    max_depth: 3
+    max_file_size: 104857600
+    output_directory: ai_artifacts
+
+  - description: "Brave Browser - History SQLite DB"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/Library/Application Support/BraveSoftware/Brave-Browser
+    name_pattern: ["History", "History-journal", "History-wal", "History-shm"]
+    exclude_name_pattern: []
+    max_depth: 3
+    max_file_size: 104857600
+    output_directory: ai_artifacts
+
+  - description: "Microsoft Edge - History SQLite DB"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/Library/Application Support/Microsoft Edge
+    name_pattern: ["History", "History-journal", "History-wal", "History-shm"]
+    exclude_name_pattern: []
+    max_depth: 3
+    max_file_size: 104857600
+    output_directory: ai_artifacts
+
+  # ===================================================================
+  # VS Code Extensions (AI assistants)
+  # ===================================================================
+
+  - description: "GitHub Copilot (VS Code extension) - state, config"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/Library/Application Support/GitHub Copilot
+    name_pattern: ["*.json", "*.jsonl", "*.db", "*.db-wal", "*.db-shm"]
+    exclude_name_pattern: []
+    max_depth: 3
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  - description: "VS Code globalStorage - AI extension data (Cline, Roo Code, Supermaven, Cody)"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/Library/Application Support/Code/User/globalStorage
+    name_pattern: ["*.json", "*.jsonl", "*.vscdb", "*.vscdb-wal", "*.vscdb-shm", "*.yaml", "*.yml"]
+    exclude_name_pattern: []
+    max_depth: 4
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  - description: "TabNine (Application Support/TabNine/) - config, logs"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/Library/Application Support/TabNine
+    name_pattern: ["*.json", "*.log", "*.txt"]
+    exclude_name_pattern: []
+    max_depth: 3
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  - description: "Perplexity (Application Support) - app data"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/Library/Application Support/Perplexity
+    name_pattern: ["*.json", "*.log", "*.ldb", "*.db", "*.db-wal", "*.db-shm", "Preferences"]
+    exclude_name_pattern: ["*.crx", "*.pak", "*.dat"]
+    max_depth: 5
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  - description: "Perplexity container (sandboxed)"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/Library/Containers/ai.perplexity.mac
+    name_pattern: ["*.json", "*.plist", "*.db", "*.db-wal", "*.db-shm"]
+    exclude_name_pattern: []
+    max_depth: 5
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  # ===================================================================
+  # CLI Assistants
+  # ===================================================================
+
+  - description: "Windsurf (Application Support/Windsurf/) - IDE data"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/Library/Application Support/Windsurf
+    name_pattern: ["*.json", "*.jsonl", "*.vscdb", "*.vscdb-wal", "*.vscdb-shm"]
+    exclude_name_pattern: []
+    max_depth: 4
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  - description: "Continue.dev (~/.continue/) - sessions, config"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/.continue
+    name_pattern: ["*.json", "*.jsonl", "*.yaml", "*.yml", "*.txt", "*.md"]
+    exclude_name_pattern: []
+    max_depth: 3
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  - description: "Aider (~/.aider/) - chat history, config"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/.aider
+    name_pattern: ["*.json", "*.jsonl", "*.md", "*.txt", "*.yaml", "*.yml"]
+    exclude_name_pattern: []
+    max_depth: 3
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  - description: "Amazon Q (~/.aws/amazonq/ and ~/.amazonq/) - sessions, config"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/.aws/amazonq
+    name_pattern: ["*.json", "*.jsonl", "*.yaml", "*.yml", "*.txt"]
+    exclude_name_pattern: []
+    max_depth: 3
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  - description: "Amazon Q CLI (~/.amazonq/) - sessions, config"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/.amazonq
+    name_pattern: ["*.json", "*.jsonl", "*.yaml", "*.yml", "*.txt"]
+    exclude_name_pattern: []
+    max_depth: 3
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  - description: "Copilot CLI (~/.copilot/) - config"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/.copilot
+    name_pattern: ["*.json", "*.jsonl", "*.yaml", "*.yml"]
+    exclude_name_pattern: []
+    max_depth: 3
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  - description: "Codeium (~/.codeium/) - config, state"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/.codeium
+    name_pattern: ["*.json", "*.yaml", "*.yml", "*.txt"]
+    exclude_name_pattern: []
+    max_depth: 3
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  # ===================================================================
+  # Local LLM Runners
+  # ===================================================================
+
+  - description: "Ollama (~/.ollama/) - model manifests, config (NOT model blobs)"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/.ollama
+    name_pattern: ["*.json", "*.yaml", "*.yml", "*.txt", "*.log"]
+    exclude_name_pattern: []
+    max_depth: 5
+    max_file_size: 10485760
+    output_directory: ai_artifacts
+
+  - description: "LM Studio (~/.lmstudio/) - config, model metadata"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/.lmstudio
+    name_pattern: ["*.json", "*.yaml", "*.yml", "*.txt", "*.log"]
+    exclude_name_pattern: []
+    max_depth: 4
+    max_file_size: 10485760
+    output_directory: ai_artifacts
+
+  - description: "Jan (~/jan/ and Application Support/Jan/) - conversations, config"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/jan
+    name_pattern: ["*.json", "*.jsonl", "*.yaml", "*.yml", "*.txt", "*.md"]
+    exclude_name_pattern: []
+    max_depth: 4
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  - description: "Jan Application Support"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/Library/Application Support/Jan
+    name_pattern: ["*.json", "*.jsonl", "*.yaml", "*.yml", "*.db", "*.db-wal", "*.db-shm"]
+    exclude_name_pattern: []
+    max_depth: 4
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  - description: "GPT4All (~/.local/share/nomic.ai/GPT4All/) - config, model metadata"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/.local/share/nomic.ai/GPT4All
+    name_pattern: ["*.json", "*.yaml", "*.yml", "*.txt", "*.log"]
+    exclude_name_pattern: []
+    max_depth: 3
+    max_file_size: 10485760
+    output_directory: ai_artifacts
+
+  - description: "Msty (Application Support/Msty/) - conversations, config"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/Library/Application Support/Msty
+    name_pattern: ["*.json", "*.jsonl", "*.db", "*.db-wal", "*.db-shm", "*.log"]
+    exclude_name_pattern: []
+    max_depth: 4
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  # ===================================================================
+  # Productivity, Chat, Creative
+  # ===================================================================
+
+  - description: "Raycast (com.raycast.macos/) - AI extension data"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/Library/Application Support/com.raycast.macos
+    name_pattern: ["*.json", "*.db", "*.db-wal", "*.db-shm", "*.plist"]
+    exclude_name_pattern: []
+    max_depth: 4
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  - description: "Notion (Application Support/Notion/) - app data"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/Library/Application Support/Notion
+    name_pattern: ["*.json", "*.log", "*.ldb", "*.db", "*.db-wal", "*.db-shm", "Preferences"]
+    exclude_name_pattern: ["*.crx", "*.pak", "*.dat"]
+    max_depth: 5
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  - description: "Poe (com.quora.poe.electron/) - conversations, config"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/Library/Application Support/com.quora.poe.electron
+    name_pattern: ["*.json", "*.log", "*.ldb", "*.db", "*.db-wal", "*.db-shm", "Preferences"]
+    exclude_name_pattern: ["*.crx", "*.pak", "*.dat"]
+    max_depth: 5
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  - description: "Microsoft Copilot (sandboxed container)"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/Library/Containers/com.microsoft.copilot
+    name_pattern: ["*.json", "*.plist", "*.db", "*.db-wal", "*.db-shm"]
+    exclude_name_pattern: []
+    max_depth: 5
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  - description: "DiffusionBee (~/.diffusionbee/) - generation config, image metadata"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/.diffusionbee
+    name_pattern: ["*.json", "*.yaml", "*.yml", "*.txt", "*.log"]
+    exclude_name_pattern: ["*.ckpt", "*.safetensors", "*.bin", "*.png", "*.jpg"]
+    max_depth: 3
+    max_file_size: 10485760
+    output_directory: ai_artifacts
+
+  - description: "ComfyUI (Application Support/ComfyUI/) - workflow config"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/Library/Application Support/ComfyUI
+    name_pattern: ["*.json", "*.yaml", "*.yml", "*.txt", "*.log"]
+    exclude_name_pattern: ["*.ckpt", "*.safetensors", "*.bin", "*.png", "*.jpg"]
+    max_depth: 4
+    max_file_size: 10485760
+    output_directory: ai_artifacts
+
+  - description: "Draw Things (sandboxed container)"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/Library/Containers/com.liuliu.draw-things
+    name_pattern: ["*.json", "*.plist", "*.db", "*.db-wal", "*.db-shm"]
+    exclude_name_pattern: ["*.ckpt", "*.safetensors", "*.bin", "*.png", "*.jpg"]
+    max_depth: 5
+    max_file_size: 10485760
+    output_directory: ai_artifacts
+
+  - description: "Grammarly (com.grammarly.ProjectLlama/) - AI writing data"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/Library/Application Support/com.grammarly.ProjectLlama
+    name_pattern: ["*.json", "*.log", "*.db", "*.db-wal", "*.db-shm"]
+    exclude_name_pattern: []
+    max_depth: 4
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  - description: "Pieces (com.pieces.os/) - conversations, config"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/Library/com.pieces.os
+    name_pattern: ["*.json", "*.db", "*.db-wal", "*.db-shm", "*.log"]
+    exclude_name_pattern: []
+    max_depth: 4
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  - description: "JetBrains AI (Caches/JetBrains/) - AI assistant data"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/Library/Caches/JetBrains
+    name_pattern: ["*.json", "*.xml", "*.log"]
+    exclude_name_pattern: []
+    max_depth: 5
+    max_file_size: 10485760
+    output_directory: ai_artifacts
+
+  - description: "Warp terminal (~/.warp/ and Application Support) - AI feature data"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/.warp
+    name_pattern: ["*.json", "*.yaml", "*.yml", "*.txt", "*.log"]
+    exclude_name_pattern: []
+    max_depth: 3
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  - description: "Warp terminal Application Support"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/Library/Application Support/dev.warp.Warp-Stable
+    name_pattern: ["*.json", "*.yaml", "*.yml", "*.log", "*.db", "*.db-wal", "*.db-shm"]
+    exclude_name_pattern: []
+    max_depth: 4
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  - description: "Sourcegraph Cody app data"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/Library/Application Support/com.sourcegraph.cody
+    name_pattern: ["*.json", "*.log", "*.ldb", "*.db", "*.db-wal", "*.db-shm", "Preferences"]
+    exclude_name_pattern: ["*.crx", "*.pak", "*.dat"]
+    max_depth: 5
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  # ===================================================================
+  # Generic AI log scanning
+  # ===================================================================
+
+  - description: "macOS Library Logs - AI-related log files"
+    supported_os: [macos]
+    collector: file
+    path: /Users/*/Library/Logs
+    name_pattern: ["*anthropic*", "*openai*", "*claude*", "*copilot*", "*gpt*"]
+    exclude_name_pattern: []
+    max_depth: 3
+    max_file_size: 52428800
+    output_directory: ai_artifacts
+
+  # ===================================================================
+  # System commands (live collection only)
+  # ===================================================================
+
+  - description: "Installed applications list (for AI app detection)"
+    supported_os: [macos]
+    collector: command
+    command: /usr/sbin/system_profiler SPApplicationsDataType
+    output_directory: ai_artifacts/system_info
+    output_file: installed_apps.txt

@@ -12,6 +12,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from config import APP_NAME, VERSION
+import config
 import db
 
 
@@ -27,6 +28,14 @@ def _cmd_collect(args: argparse.Namespace) -> None:
     from collectors import get_all_collectors, get_detected_collectors
     from schema import CollectionRun
     from datetime import datetime, timezone
+
+    if args.target_home:
+        target = os.path.abspath(args.target_home)
+        if not os.path.isdir(target):
+            print("ERROR: --target-home path does not exist: {}".format(target))
+            sys.exit(1)
+        config.rebase_home(target)
+        print("Offline mode: scanning {}".format(target))
 
     if args.dry_run:
         print("Detecting available collectors...")
@@ -230,6 +239,11 @@ def build_parser() -> argparse.ArgumentParser:
     sp_collect.add_argument(
         "--dry-run", action="store_true",
         help="Detect collectors without collecting",
+    )
+    sp_collect.add_argument(
+        "--target-home", default=None, metavar="PATH",
+        help="Path to collected home directory for offline/UAC analysis "
+             "(e.g. /path/to/uac_output/Users/johndoe)",
     )
 
     # browse

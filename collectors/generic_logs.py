@@ -6,7 +6,7 @@ import subprocess
 from typing import List, Set
 
 from collectors.base import AbstractCollector
-from config import HOME
+import config
 from schema import AIArtifact
 
 # Directory names that indicate AI tool data
@@ -36,12 +36,13 @@ AI_APP_NAMES = [
     "raycast", "pieces", "windsurf", "brave", "edge",
 ]
 
-# Directories to walk
-SCAN_DIRS = [
-    os.path.join(HOME, "Library", "Logs"),
-    os.path.join(HOME, "Library", "Caches"),
-    os.path.join(HOME, "Library", "Application Support"),
-]
+def _get_scan_dirs():
+    """Build scan directories at runtime so they reflect any rebase_home() call."""
+    return [
+        os.path.join(config.HOME, "Library", "Logs"),
+        os.path.join(config.HOME, "Library", "Caches"),
+        os.path.join(config.HOME, "Library", "Application Support"),
+    ]
 
 # Log file extensions to grep
 LOG_EXTENSIONS = {".log", ".txt", ".jsonl", ".json"}
@@ -71,7 +72,7 @@ class GenericLogsCollector(AbstractCollector):
         seen_dirs = set()  # type: Set[str]
         seen_files = set()  # type: Set[str]
 
-        for scan_root in SCAN_DIRS:
+        for scan_root in _get_scan_dirs():
             if not os.path.isdir(scan_root):
                 continue
             self._walk_directory(scan_root, artifacts, seen_dirs, seen_files)
@@ -175,7 +176,11 @@ class GenericLogsCollector(AbstractCollector):
         ))
 
     def _collect_installed_apps(self, artifacts: List[AIArtifact]) -> None:
-        """Run system_profiler to find installed AI applications."""
+        """Run system_profiler to find installed AI applications.
+        Skipped in offline mode since system_profiler only works on the live system.
+        """
+        if config.OFFLINE_MODE:
+            return
         try:
             result = subprocess.run(
                 ["/usr/sbin/system_profiler", "SPApplicationsDataType"],

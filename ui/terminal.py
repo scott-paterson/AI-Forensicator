@@ -22,6 +22,7 @@ from rich.markdown import Markdown
 from rich.columns import Columns
 from rich.layout import Layout
 
+import config
 import db
 from collectors import get_detected_collectors
 from analyzers.timeline import build_timeline, timeline_by_day
@@ -93,6 +94,18 @@ def _show_menu() -> str:
 
 def _handle_collection() -> None:
     """Run all detected collectors with a progress dashboard."""
+    target = Prompt.ask(
+        "[bold]Target home directory[/] (leave blank for live system)",
+        default="",
+    ).strip()
+    if target:
+        target = os.path.abspath(target)
+        if not os.path.isdir(target):
+            console.print("[red]Path does not exist: {}[/]".format(target))
+            return
+        config.rebase_home(target)
+        console.print("[yellow]Offline mode:[/] scanning [bold]{}[/]".format(target))
+
     console.print("\n[bold]Detecting available collectors...[/]")
     collectors = get_detected_collectors()
 

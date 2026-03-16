@@ -95,6 +95,197 @@ def _cmd_collect(args: argparse.Namespace) -> None:
             print("  - {}".format(e))
 
 
+def _pick_folder_dialog() -> str:
+    """Show a macOS folder picker dialog via osascript. Returns path or empty string."""
+    import subprocess
+    script = (
+        'tell application "System Events"\n'
+        '  activate\n'
+        '  set theFolder to choose folder with prompt '
+        '"Select UAC output folder or extracted evidence:"\n'
+        '  return POSIX path of theFolder\n'
+        'end tell'
+    )
+    try:
+        result = subprocess.run(
+            ["osascript", "-e", script],
+            capture_output=True, text=True, timeout=120,
+        )
+        return result.stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def _find_user_homes(root: str) -> list:
+    """Discover macOS/Linux user home directories inside a UAC output tree.
+
+    Searches for /Users/<name>/ (macOS) and /home/<name>/ (Linux) patterns
+    that contain recognizable home directory contents.
+    """
+    homes = []
+    skip_names = {"Shared", ".localized", "All Users", "Default", "Default User", "Public"}
+
+    for marker in ("Users", "home"):
+        for dirpath, dirnames, _filenames in os.walk(root):
+            if os.path.basename(dirpath) == marker:
+                for name in sorted(dirnames):
+                    if name in skip_names or name.startswith("."):
+                        continue
+                    candidate = os.path.join(dirpath, name)
+                    if not os.path.isdir(candidate):
+                        continue
+                    homes.append((name, candidate))
+                dirnames.clear()
+
+    # Deduplicate by resolved path
+    seen = set()
+    unique = []
+    for name, path in homes:
+        real = os.path.realpath(path)
+        if real not in seen:
+            seen.add(real)
+            unique.append((name, path))
+    return unique
+
+
+def _cmd_ingest(args: argparse.Namespace) -> None:
+    """Ingest UAC output or extracted evidence — auto-discovers all user accounts."""
+    from collectors import get_all_collectors, get_detected_collectors
+    from schema import CollectionRun
+    from datetime import datetime, timezone
+    import tarfile
+    import tempfile
+
+    # Resolve input path
+    input_path = args.path
+    if not input_path:
+        input_path = _pick_folder_dialog()
+        if not input_path:
+            print("No folder selected.")
+            return
+
+    input_path = os.path.abspath(input_path)
+
+    if not os.path.exists(input_path):
+        print("ERROR: Path does not exist: {}".format(input_path))
+        sys.exit(1)
+
+    # Handle tar.gz extraction
+    cleanup_tmp = None
+    if os.path.isfile(input_path) and (
+        input_path.endswith(".tar.gz") or input_path.endswith(".tgz")
+    ):
+        print("Extracting {}...".format(os.path.basename(input_path)))
+        cleanup_tmp = tempfile.mkdtemp(prefix="aift_ingest_")
+        try:
+            with tarfile.open(input_path, "r:gz") as tf:
+                tf.extractall(cleanup_tmp, filter="data")
+        except (tarfile.TarError, OSError) as exc:
+            print("ERROR: Failed to extract: {}".format(exc))
+            sys.exit(1)
+        input_path = cleanup_tmp
+        print("Extracted to {}".format(input_path))
+
+    if not os.path.isdir(input_path):
+        print("ERROR: Not a directory: {}".format(input_path))
+        sys.exit(1)
+
+    # Discover user home directories
+    print("Scanning for user accounts in {}...".format(input_path))
+    user_homes = _find_user_homes(input_path)
+
+    if not user_homes:
+        print("No user home directories found.")
+        print("Expected structure: .../Users/<username>/ or .../home/<username>/")
+        if cleanup_tmp:
+            import shutil
+            shutil.rmtree(cleanup_tmp, ignore_errors=True)
+        return
+
+    print("Found {} user account(s):".format(len(user_homes)))
+    for name, path in user_homes:
+        print("  {} -> {}".format(name, path))
+    print()
+
+    # Dry-run: just show what was found
+    if args.dry_run:
+        for username, home_path in user_homes:
+            print("--- {} ---".format(username))
+            config.rebase_home(home_path)
+            detected = get_detected_collectors()
+            if detected:
+                for c in detected:
+                    print("  [detected] {}".format(c.name))
+            else:
+                print("  (no collectors detected)")
+        if cleanup_tmp:
+            import shutil
+            shutil.rmtree(cleanup_tmp, ignore_errors=True)
+        return
+
+    # Process each user
+    grand_total = 0
+    all_errors = []
+    all_collector_names = []
+
+    for username, home_path in user_homes:
+        print("=== Processing user: {} ===".format(username))
+        config.rebase_home(home_path)
+
+        detected = get_detected_collectors()
+        if not detected:
+            print("  No collectors detected for {}".format(username))
+            continue
+
+        print("  {} collector(s) detected".format(len(detected)))
+        user_artifacts = []
+
+        for collector in detected:
+            if collector.name not in all_collector_names:
+                all_collector_names.append(collector.name)
+            try:
+                artifacts = collector.collect()
+                user_artifacts.extend(artifacts)
+                if artifacts:
+                    print("  {} - {} artifacts".format(collector.name, len(artifacts)))
+            except (OSError, IOError, ValueError, TypeError, KeyError,
+                    AttributeError, sqlite3.Error, json.JSONDecodeError) as exc:
+                err_msg = "{}/{}: {}".format(username, collector.name, exc)
+                all_errors.append(err_msg)
+                print("  {} - ERROR: {}".format(collector.name, exc))
+                if args.verbose:
+                    logger.exception("Collector %s failed for %s", collector.name, username)
+
+        if user_artifacts:
+            count = db.insert_artifacts_batch(user_artifacts)
+            print("  -> {} artifacts ingested for {}".format(count, username))
+            grand_total += count
+        print()
+
+    # Record the run
+    run = CollectionRun(
+        end_time=datetime.now(timezone.utc).isoformat(),
+        collectors_run=json.dumps(all_collector_names),
+        total_artifacts=grand_total,
+        errors=json.dumps(all_errors) if all_errors else None,
+    )
+    db.insert_run(run)
+
+    print("=== Ingest complete ===")
+    print("Users processed: {}".format(len(user_homes)))
+    print("Total artifacts: {}".format(grand_total))
+
+    if all_errors:
+        print("Errors:")
+        for e in all_errors:
+            print("  - {}".format(e))
+
+    if cleanup_tmp:
+        import shutil
+        shutil.rmtree(cleanup_tmp, ignore_errors=True)
+        print("Cleaned up temp directory.")
+
+
 def _cmd_browse(args: argparse.Namespace) -> None:
     """Browse artifacts with optional filters."""
     capped_limit = min(args.limit, 100000)
@@ -246,6 +437,20 @@ def build_parser() -> argparse.ArgumentParser:
              "(e.g. /path/to/uac_output/Users/johndoe)",
     )
 
+    # ingest
+    sp_ingest = subparsers.add_parser(
+        "ingest",
+        help="Ingest UAC output or extracted evidence (auto-discovers all users)",
+    )
+    sp_ingest.add_argument(
+        "path", nargs="?", default=None,
+        help="Path to UAC output directory or .tar.gz (opens folder picker if omitted)",
+    )
+    sp_ingest.add_argument(
+        "--dry-run", action="store_true",
+        help="Show discovered users and detected collectors without ingesting",
+    )
+
     # browse
     sp_browse = subparsers.add_parser("browse", help="Browse collected artifacts")
     sp_browse.add_argument("--source", default=None, help="Filter by source tool")
@@ -283,6 +488,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 _COMMAND_MAP = {
     "collect": _cmd_collect,
+    "ingest": _cmd_ingest,
     "browse": _cmd_browse,
     "stats": _cmd_stats,
     "search": _cmd_search,
@@ -314,7 +520,7 @@ def main() -> None:
         except ImportError:
             print("Interactive mode requires the 'rich' package.")
             print("Install it with: pip install rich")
-            print("Or use a subcommand: aift collect | browse | stats | search | export | timeline")
+            print("Or use a subcommand: aift collect | ingest | browse | stats | search | export | timeline")
             sys.exit(1)
     else:
         handler = _COMMAND_MAP.get(args.command)

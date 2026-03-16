@@ -1,0 +1,738 @@
+version: 1.0
+artifacts:
+  -
+    description: Claude desktop app data (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/"Application Support"/Claude
+    max_depth: 10
+    exclude_nologin_users: true
+  -
+    description: Claude desktop app caches (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/Caches/Claude
+    max_depth: 10
+    exclude_nologin_users: true
+  -
+    description: Claude desktop app preferences (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/Preferences
+    name_pattern: ["*claude*", "*anthropic*"]
+    max_depth: 1
+    exclude_nologin_users: true
+  -
+    description: Claude hidden files in home directory
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%
+    name_pattern: [".claude*", ".anthropic*"]
+    max_depth: 1
+    exclude_nologin_users: true
+  -
+    description: ChatGPT desktop app data (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/"Application Support"/ChatGPT
+    max_depth: 10
+    exclude_nologin_users: true
+  -
+    description: ChatGPT desktop app caches (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/Caches/ChatGPT
+    max_depth: 10
+    exclude_nologin_users: true
+  -
+    description: OpenAI desktop app data (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/"Application Support"/com.openai*
+    max_depth: 10
+    exclude_nologin_users: true
+  -
+    description: ChatGPT preferences (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/Preferences
+    name_pattern: ["*chatgpt*", "*openai*", "*com.openai*"]
+    max_depth: 1
+    exclude_nologin_users: true
+  -
+    description: OpenAI and ChatGPT hidden files in home directory
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%
+    name_pattern: [".chatgpt*", ".openai*"]
+    max_depth: 1
+    exclude_nologin_users: true
+  -
+    description: GitHub Copilot VSCode extension data (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/.vscode/extensions
+    name_pattern: ["*github.copilot*"]
+    max_depth: 5
+    exclude_nologin_users: true
+  -
+    description: GitHub Copilot config (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/.config/github-copilot
+    max_depth: 5
+    exclude_nologin_users: true
+  -
+    description: Copilot hidden files
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%
+    name_pattern: [".copilot*"]
+    max_depth: 1
+    exclude_nologin_users: true
+  -
+    description: VS Code Copilot chat sessions (macOS) - workspace mapping and chat history
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/"Application Support"/Code/User/workspaceStorage
+    name_pattern: ["workspace.json", "*.json", "*.jsonl", "state.json"]
+    max_depth: 4
+    exclude_nologin_users: true
+  -
+    description: VS Code Copilot chat sessions (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%/.config/Code/User/workspaceStorage
+    name_pattern: ["workspace.json", "*.json", "*.jsonl", "state.json"]
+    max_depth: 4
+    exclude_nologin_users: true
+  -
+    description: Cursor IDE app data (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/"Application Support"/Cursor
+    max_depth: 10
+    exclude_nologin_users: true
+  -
+    description: Cursor IDE caches (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/Caches/Cursor
+    max_depth: 10
+    exclude_nologin_users: true
+  -
+    description: Cursor hidden project data (~/.cursor/)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/.cursor
+    max_depth: 15
+    exclude_nologin_users: true
+  -
+    description: Google Gemini and Bard hidden files
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%
+    name_pattern: [".gemini*", ".bard*"]
+    max_depth: 1
+    exclude_nologin_users: true
+  -
+    description: Perplexity desktop app data (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/"Application Support"/Perplexity
+    max_depth: 10
+    exclude_nologin_users: true
+  -
+    description: Perplexity hidden files
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%
+    name_pattern: [".perplexity*"]
+    max_depth: 1
+    exclude_nologin_users: true
+  -
+    description: AI conversation exports in Downloads (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Downloads
+    name_pattern: ["*claude*", "*chatgpt*", "*openai*", "*conversation*export*", "*chat*export*", "*gpt*", "*gemini*", "*copilot*"]
+    max_depth: 3
+    exclude_nologin_users: true
+  -
+    description: AI conversation exports in Documents (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Documents
+    name_pattern: ["*claude*", "*chatgpt*", "*openai*", "*conversation*", "*gpt*", "*gemini*", "*copilot*"]
+    max_depth: 5
+    exclude_nologin_users: true
+  -
+    description: AI-related JSON exports in Desktop
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Desktop
+    name_pattern: ["conversations*.json", "chat*.json", "*_export*.json", "*claude*.json", "*chatgpt*.json"]
+    max_depth: 3
+    exclude_nologin_users: true
+  -
+    description: Chrome Local Storage for AI sites (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/"Application Support"/Google/Chrome/Default/"Local Storage"/leveldb
+    max_depth: 3
+    exclude_nologin_users: true
+  -
+    description: Safari Local Storage (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/Safari/LocalStorage
+    name_pattern: ["*claude*", "*anthropic*", "*openai*", "*chatgpt*", "*gemini*", "*perplexity*"]
+    max_depth: 3
+    exclude_nologin_users: true
+  -
+    description: Firefox Local Storage (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/"Application Support"/Firefox/Profiles
+    name_pattern: ["*storage*"]
+    max_depth: 5
+    exclude_nologin_users: true
+  -
+    description: OpenAI API key files
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%
+    name_pattern: [".openai", ".openai_api_key", "*openai*key*"]
+    max_depth: 2
+    exclude_nologin_users: true
+  -
+    description: Anthropic API key files
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%
+    name_pattern: [".anthropic", ".anthropic_api_key", "*anthropic*key*", "*claude*key*"]
+    max_depth: 2
+    exclude_nologin_users: true
+  -
+    description: AI-related environment files
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%
+    name_pattern: [".env", ".env.local", ".env.*"]
+    max_depth: 1
+    exclude_nologin_users: true
+  -
+    description: Shell history (commands run in terminal - correlates with AI-suggested commands)
+    supported_os: [macos, linux]
+    collector: file
+    path: /%user_home%
+    name_pattern: [".zsh_history", ".bash_history", ".sh_history"]
+    max_depth: 1
+    exclude_nologin_users: true
+  # --- AIFT Extended: Core AI Tools (macOS) ---
+  -
+    description: Claude Code CLI data (~/.claude/) - history, sessions, plans, settings
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/.claude
+    max_depth: 5
+    exclude_nologin_users: true
+  -
+    description: ChatGPT macOS app (Group Containers) - encrypted conversations, plists
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/"Group Containers"/group.com.openai.chat
+    max_depth: 5
+    exclude_nologin_users: true
+  -
+    description: OpenAI Codex CLI (~/.codex/) - config, history
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/.codex
+    max_depth: 3
+    exclude_nologin_users: true
+  -
+    description: Cagent CLI (~/.cagent/) - sessions, config
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/.cagent
+    max_depth: 3
+    exclude_nologin_users: true
+  # --- AIFT Extended: VS Code AI Extensions (macOS) ---
+  -
+    description: VS Code globalStorage - AI extension state DBs (Cline, Roo Code, Supermaven, Cody)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/"Application Support"/Code/User/globalStorage
+    max_depth: 4
+    exclude_nologin_users: true
+  -
+    description: GitHub Copilot Application Support data (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/"Application Support"/"GitHub Copilot"
+    max_depth: 3
+    exclude_nologin_users: true
+  -
+    description: TabNine AI code completion (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/"Application Support"/TabNine
+    max_depth: 3
+    exclude_nologin_users: true
+  # --- AIFT Extended: CLI Assistants (macOS) ---
+  -
+    description: Windsurf IDE data (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/"Application Support"/Windsurf
+    max_depth: 4
+    exclude_nologin_users: true
+  -
+    description: Continue.dev (~/.continue/) - sessions, config
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/.continue
+    max_depth: 3
+    exclude_nologin_users: true
+  -
+    description: Aider (~/.aider/) - chat history, config
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/.aider
+    max_depth: 3
+    exclude_nologin_users: true
+  -
+    description: Amazon Q (~/.aws/amazonq/) - sessions, config
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/.aws/amazonq
+    max_depth: 3
+    exclude_nologin_users: true
+  -
+    description: Amazon Q CLI (~/.amazonq/) - sessions, config
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/.amazonq
+    max_depth: 3
+    exclude_nologin_users: true
+  -
+    description: Copilot CLI deep data (~/.copilot/) - full directory
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/.copilot
+    max_depth: 3
+    exclude_nologin_users: true
+  -
+    description: Codeium (~/.codeium/) - config, state
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/.codeium
+    max_depth: 3
+    exclude_nologin_users: true
+  # --- AIFT Extended: Local LLM Runners (macOS) ---
+  -
+    description: Ollama (~/.ollama/) - model manifests, config (skips model blobs by size)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/.ollama
+    name_pattern: ["*.json", "*.yaml", "*.yml", "*.txt", "*.log"]
+    max_depth: 5
+    exclude_nologin_users: true
+  -
+    description: LM Studio (~/.lmstudio/) - config, model metadata
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/.lmstudio
+    name_pattern: ["*.json", "*.yaml", "*.yml", "*.txt", "*.log"]
+    max_depth: 4
+    exclude_nologin_users: true
+  -
+    description: Jan conversations and config (~/jan/)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/jan
+    name_pattern: ["*.json", "*.jsonl", "*.yaml", "*.yml", "*.txt", "*.md"]
+    max_depth: 4
+    exclude_nologin_users: true
+  -
+    description: Jan Application Support data (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/"Application Support"/Jan
+    max_depth: 4
+    exclude_nologin_users: true
+  -
+    description: GPT4All config and model metadata (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/.local/share/nomic.ai/GPT4All
+    name_pattern: ["*.json", "*.yaml", "*.yml", "*.txt", "*.log"]
+    max_depth: 3
+    exclude_nologin_users: true
+  -
+    description: Msty conversations and config (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/"Application Support"/Msty
+    max_depth: 4
+    exclude_nologin_users: true
+  # --- AIFT Extended: Browsers - History DBs with WAL (macOS) ---
+  -
+    description: Brave Browser history DB and journals (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/"Application Support"/BraveSoftware/Brave-Browser
+    name_pattern: ["History", "History-journal"]
+    max_depth: 3
+    exclude_nologin_users: true
+  -
+    description: Microsoft Edge history DB and journals (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/"Application Support"/"Microsoft Edge"
+    name_pattern: ["History", "History-journal"]
+    max_depth: 3
+    exclude_nologin_users: true
+  -
+    description: Arc Browser sidebar and session data (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/"Application Support"/Arc
+    name_pattern: ["StorableSidebar.json", "History", "History-journal"]
+    max_depth: 3
+    exclude_nologin_users: true
+  # --- AIFT Extended: Productivity, Chat, Creative (macOS) ---
+  -
+    description: Raycast AI extension data (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/"Application Support"/com.raycast.macos
+    max_depth: 4
+    exclude_nologin_users: true
+  -
+    description: Notion app data (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/"Application Support"/Notion
+    max_depth: 5
+    exclude_nologin_users: true
+  -
+    description: Poe (Quora) conversations and config (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/"Application Support"/com.quora.poe.electron
+    max_depth: 5
+    exclude_nologin_users: true
+  -
+    description: Microsoft Copilot sandboxed container (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/Containers/com.microsoft.copilot
+    max_depth: 5
+    exclude_nologin_users: true
+  -
+    description: Perplexity sandboxed container (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/Containers/ai.perplexity.mac
+    max_depth: 5
+    exclude_nologin_users: true
+  -
+    description: DiffusionBee image generation config (~/.diffusionbee/)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/.diffusionbee
+    name_pattern: ["*.json", "*.yaml", "*.yml", "*.txt", "*.log"]
+    max_depth: 3
+    exclude_nologin_users: true
+  -
+    description: ComfyUI workflow config (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/"Application Support"/ComfyUI
+    name_pattern: ["*.json", "*.yaml", "*.yml", "*.txt", "*.log"]
+    max_depth: 4
+    exclude_nologin_users: true
+  -
+    description: Draw Things sandboxed container (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/Containers/com.liuliu.draw-things
+    max_depth: 5
+    exclude_nologin_users: true
+  -
+    description: Grammarly AI writing data (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/"Application Support"/com.grammarly.ProjectLlama
+    max_depth: 4
+    exclude_nologin_users: true
+  -
+    description: Pieces AI assistant data (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/com.pieces.os
+    max_depth: 4
+    exclude_nologin_users: true
+  -
+    description: JetBrains AI assistant caches (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/Caches/JetBrains
+    name_pattern: ["*.json", "*.xml", "*.log"]
+    max_depth: 5
+    exclude_nologin_users: true
+  -
+    description: Warp terminal AI data (~/.warp/)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/.warp
+    max_depth: 3
+    exclude_nologin_users: true
+  -
+    description: Warp terminal Application Support data (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/"Application Support"/dev.warp.Warp-Stable
+    max_depth: 4
+    exclude_nologin_users: true
+  -
+    description: Sourcegraph Cody app data (macOS)
+    supported_os: [macos]
+    collector: file
+    path: /%user_home%/Library/"Application Support"/com.sourcegraph.cody
+    max_depth: 5
+    exclude_nologin_users: true
+  # --- AIFT Extended: CLI Assistants (Linux) ---
+  -
+    description: Claude Code CLI data (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%/.claude
+    max_depth: 5
+    exclude_nologin_users: true
+  -
+    description: OpenAI Codex CLI (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%/.codex
+    max_depth: 3
+    exclude_nologin_users: true
+  -
+    description: Continue.dev (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%/.continue
+    max_depth: 3
+    exclude_nologin_users: true
+  -
+    description: Aider (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%/.aider
+    max_depth: 3
+    exclude_nologin_users: true
+  -
+    description: Amazon Q (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%/.aws/amazonq
+    max_depth: 3
+    exclude_nologin_users: true
+  -
+    description: Amazon Q CLI (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%/.amazonq
+    max_depth: 3
+    exclude_nologin_users: true
+  -
+    description: Codeium (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%/.codeium
+    max_depth: 3
+    exclude_nologin_users: true
+  -
+    description: Copilot CLI (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%/.copilot
+    max_depth: 3
+    exclude_nologin_users: true
+  -
+    description: Cagent CLI (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%/.cagent
+    max_depth: 3
+    exclude_nologin_users: true
+  # --- AIFT Extended: Local LLM Runners (Linux) ---
+  -
+    description: Ollama (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%/.ollama
+    name_pattern: ["*.json", "*.yaml", "*.yml", "*.txt", "*.log"]
+    max_depth: 5
+    exclude_nologin_users: true
+  -
+    description: LM Studio (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%/.lmstudio
+    name_pattern: ["*.json", "*.yaml", "*.yml", "*.txt", "*.log"]
+    max_depth: 4
+    exclude_nologin_users: true
+  -
+    description: GPT4All (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%/.local/share/nomic.ai/GPT4All
+    name_pattern: ["*.json", "*.yaml", "*.yml", "*.txt", "*.log"]
+    max_depth: 3
+    exclude_nologin_users: true
+  -
+    description: Warp terminal (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%/.warp
+    max_depth: 3
+    exclude_nologin_users: true
+  -
+    description: DiffusionBee (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%/.diffusionbee
+    name_pattern: ["*.json", "*.yaml", "*.yml", "*.txt", "*.log"]
+    max_depth: 3
+    exclude_nologin_users: true
+  # --- Original Linux-specific AI tool paths ---
+  -
+    description: Claude desktop app data (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%/.config/Claude
+    max_depth: 10
+    exclude_nologin_users: true
+  -
+    description: Claude desktop app caches (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%/.cache/Claude
+    max_depth: 10
+    exclude_nologin_users: true
+  -
+    description: Claude hidden files in home directory (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%
+    name_pattern: [".claude*", ".anthropic*"]
+    max_depth: 1
+    exclude_nologin_users: true
+  -
+    description: ChatGPT desktop app data (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%/.config/ChatGPT
+    max_depth: 10
+    exclude_nologin_users: true
+  -
+    description: ChatGPT desktop app caches (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%/.cache/ChatGPT
+    max_depth: 10
+    exclude_nologin_users: true
+  -
+    description: Cursor IDE app data (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%/.config/Cursor
+    max_depth: 10
+    exclude_nologin_users: true
+  -
+    description: Cursor IDE caches (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%/.cache/Cursor
+    max_depth: 10
+    exclude_nologin_users: true
+  -
+    description: Cursor hidden project data (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%/.cursor
+    max_depth: 15
+    exclude_nologin_users: true
+  -
+    description: GitHub Copilot VSCode extension data (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%/.vscode/extensions
+    name_pattern: ["*github.copilot*"]
+    max_depth: 5
+    exclude_nologin_users: true
+  -
+    description: GitHub Copilot config (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%/.config/github-copilot
+    max_depth: 5
+    exclude_nologin_users: true
+  -
+    description: Chrome Local Storage for AI sites (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%/.config/google-chrome/Default/"Local Storage"/leveldb
+    max_depth: 3
+    exclude_nologin_users: true
+  -
+    description: Firefox Local Storage (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%/.mozilla/firefox
+    name_pattern: ["*storage*"]
+    max_depth: 5
+    exclude_nologin_users: true
+  -
+    description: AI conversation exports in Downloads (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%/Downloads
+    name_pattern: ["*claude*", "*chatgpt*", "*openai*", "*conversation*export*", "*chat*export*", "*gpt*", "*gemini*", "*copilot*"]
+    max_depth: 3
+    exclude_nologin_users: true
+  -
+    description: AI conversation exports in Documents (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%/Documents
+    name_pattern: ["*claude*", "*chatgpt*", "*openai*", "*conversation*", "*gpt*", "*gemini*", "*copilot*"]
+    max_depth: 5
+    exclude_nologin_users: true
+  -
+    description: OpenAI API key files (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%
+    name_pattern: [".openai", ".openai_api_key", "*openai*key*"]
+    max_depth: 2
+    exclude_nologin_users: true
+  -
+    description: Anthropic API key files (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%
+    name_pattern: [".anthropic", ".anthropic_api_key", "*anthropic*key*", "*claude*key*"]
+    max_depth: 2
+    exclude_nologin_users: true
+  -
+    description: AI-related environment files (Linux)
+    supported_os: [linux]
+    collector: file
+    path: /%user_home%
+    name_pattern: [".env", ".env.local", ".env.*"]
+    max_depth: 1
+    exclude_nologin_users: true

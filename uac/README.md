@@ -1,82 +1,79 @@
 # UAC Integration for AI Forensicator
 
-This directory contains a [UAC (Universal Artifact Collector)](https://github.com/tclahr/uac) YAML profile for collecting macOS AI tool artifacts for offline forensic analysis.
+This directory contains the extended [UAC (Universal Artifact Collector)](https://github.com/tclahr/uac) artifact definition for AI tool forensic collection.
+
+## Setup
+
+The artifact file `ai_assistants.yaml` is deployed to the UAC installation at:
+
+```
+~/DFIR/Software/uac-3.2.0/artifacts/files/applications/ai_assistants.yaml
+```
+
+It is already referenced by the `macOS.yaml` profile, so no profile changes are needed.
+
+## What was added
+
+The original `ai_assistants.yaml` covered ~10 tools (Claude Desktop, ChatGPT, Copilot, Cursor, Perplexity, browser local storage). The extended version adds 35+ additional artifact sources matching every collector in AIFT:
+
+| Category | Tools added |
+|---|---|
+| Core AI tools | Claude Code CLI, ChatGPT Group Containers, Codex, Cagent |
+| VS Code extensions | globalStorage (Cline, Roo Code, Supermaven, Cody), TabNine |
+| CLI assistants | Windsurf, Continue.dev, Aider, Amazon Q, Copilot CLI, Codeium |
+| Local LLM runners | Ollama, LM Studio, Jan, GPT4All, Msty |
+| Browsers | Brave, Edge, Arc (history DBs with journals) |
+| Productivity | Raycast, Notion, Poe, MS Copilot, Grammarly, Pieces, JetBrains AI, Warp, Sourcegraph Cody |
+| Creative | DiffusionBee, ComfyUI, Draw Things |
+
+Linux equivalents are included where applicable.
 
 ## Workflow
 
-### Step 1: Collect artifacts with UAC on the target machine
-
-Copy the `ai_artifacts.yaml` profile to the UAC `artifacts/` directory on the target macOS system, then run UAC:
+### Step 1: Collect with UAC on the target machine
 
 ```bash
-./uac -p ai_artifacts.yaml -o /path/to/output
+cd ~/DFIR/Software/uac-3.2.0
+./uac -p macOS.yaml -o /path/to/output
 ```
 
-This collects artifacts from 40+ AI tools including:
-
-- **Core AI tools**: Claude Code, Claude Desktop, ChatGPT, OpenAI Atlas, Cursor, Codex, Cagent
-- **Browsers**: Chrome, Safari, Arc, Brave, Edge (AI-related history)
-- **VS Code extensions**: Copilot, Cline, Roo Code, Supermaven, Cody, TabNine
-- **CLI assistants**: Windsurf, Continue.dev, Aider, Amazon Q, Copilot CLI, Codeium
-- **Local LLM runners**: Ollama, LM Studio, Jan, GPT4All, Msty
-- **Productivity & creative**: Raycast, Notion, Poe, MS Copilot, DiffusionBee, ComfyUI, Draw Things, Grammarly, Pieces, JetBrains AI, Warp, Sourcegraph Cody
-
-SQLite WAL and SHM journal files are included so databases remain readable offline.
+The `macOS.yaml` profile includes `ai_assistants.yaml` alongside all other macOS artifacts.
 
 ### Step 2: Parse with AIFT on the analysis workstation
 
-Point AIFT at the collected home directory using `--target-home`:
+Point AIFT at the collected user's home directory within the UAC output:
 
 ```bash
-# CLI mode
-python3 main.py collect --target-home /path/to/uac_output/ai_artifacts/Users/johndoe
+# Dry run to see which collectors activate
+python3 main.py collect --target-home /path/to/uac_output/[root]/Users/johndoe --dry-run
 
-# Dry run first to see which collectors will activate
-python3 main.py collect --target-home /path/to/uac_output/ai_artifacts/Users/johndoe --dry-run
-
-# Interactive TUI mode (prompts for target path)
-python3 main.py
+# Full collection
+python3 main.py collect --target-home /path/to/uac_output/[root]/Users/johndoe
 ```
-
-The `--target-home` flag tells AIFT to look for artifacts under the given path instead of the local user's home directory. All 41 collectors will automatically search the rebased paths.
 
 ### Step 3: Analyze and export
 
-Once artifacts are ingested into the AIFT database, use the standard commands:
-
 ```bash
-python3 main.py stats              # Summary statistics
-python3 main.py browse             # Browse artifacts
-python3 main.py timeline           # Chronological view
-python3 main.py search "query"     # Full-text search
-python3 main.py export report output.md   # Forensic report
-python3 main.py export json output.json   # JSON export
+python3 main.py stats                       # Summary statistics
+python3 main.py browse                      # Browse artifacts
+python3 main.py timeline                    # Chronological view
+python3 main.py search "query"              # Full-text search
+python3 main.py export report findings.md   # Forensic report
 ```
-
-## What the UAC profile collects
-
-| Category | Data collected | Excluded |
-|----------|---------------|----------|
-| Config files | JSON, YAML, plists, preferences | Binary caches (.pak, .dat, .wasm) |
-| Conversations | JSONL sessions, SQLite DBs, LevelDB | Electron compiled assets (.crx) |
-| Browser history | History SQLite + WAL/SHM journals | Full browser cache |
-| Model metadata | Manifests, configs (JSON/YAML) | Model weight blobs (.ckpt, .safetensors, .bin) |
-| Image gen tools | Generation configs, logs | Generated images (.png, .jpg) |
-| System info | Installed apps list (live only) | — |
-
-All files are capped at 50 MB (10 MB for model runners and creative tools) to keep collection size manageable.
 
 ## Also works with disk images
 
-The `--target-home` flag is not UAC-specific. It works with any evidence source that preserves the macOS home directory structure:
+The `--target-home` flag works with any evidence source that preserves the macOS home directory structure:
 
 ```bash
-# Mounted forensic image
 python3 main.py collect --target-home /Volumes/Evidence/Users/johndoe
+python3 main.py collect --target-home /cases/case001/extracted_home
+```
 
-# Extracted tar archive
-python3 main.py collect --target-home /cases/case001/home/johndoe
+## Keeping in sync
 
-# Manual file copy
-python3 main.py collect --target-home /evidence/collected_home
+The repo copy at `uac/ai_assistants.yaml` is the source of truth. To redeploy after updates:
+
+```bash
+cp uac/ai_assistants.yaml ~/DFIR/Software/uac-3.2.0/artifacts/files/applications/ai_assistants.yaml
 ```
